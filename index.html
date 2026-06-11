@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CertPath — Azure Certification Readiness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0E1B2C;          /* deep navy ink */
+    --panel: #13243A;        /* raised panel */
+    --panel-2: #182C46;      /* hover/active panel */
+    --line: #24405F;         /* hairlines */
+    --text: #E8EFF7;         /* primary text */
+    --muted: #8FA6BF;        /* secondary text */
+    --signal: #5BD3C7;       /* CertPath teal — progress & success */
+    --signal-dim: #2A6B64;
+    --amber: #E8B45A;        /* running state */
+    --display: "Fraunces", serif;
+    --body: "Inter", system-ui, sans-serif;
+    --mono: "JetBrains Mono", monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  body {
+    background: var(--ink);
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ---------- header ---------- */
+  header {
+    border-bottom: 1px solid var(--line);
+    padding: 22px 32px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .brand {
+    font-family: var(--display);
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+  .brand .dot { color: var(--signal); }
+  .tagline {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.4px;
+  }
+
+  /* ---------- layout ---------- */
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 36px 32px 80px;
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 44px;
+  }
+  @media (max-width: 900px) {
+    .wrap { grid-template-columns: 1fr; gap: 32px; padding: 24px 18px 60px; }
+  }
+
+  /* ---------- left: learner form ---------- */
+  .form-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 26px 24px;
+    position: sticky;
+    top: 24px;
+    align-self: start;
+  }
+  .form-card h2 {
+    font-family: var(--display);
+    font-size: 19px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .form-card .sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 22px;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 16px 0 6px;
+  }
+  input, select {
+    width: 100%;
+    background: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 14px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color .15s;
+  }
+  input:focus, select:focus { border-color: var(--signal); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .run-btn {
+    margin-top: 26px;
+    width: 100%;
+    background: var(--signal);
+    color: #06251F;
+    border: none;
+    border-radius: 6px;
+    font-family: var(--body);
+    font-size: 15px;
+    font-weight: 600;
+    padding: 13px;
+    cursor: pointer;
+    transition: transform .1s, opacity .15s;
+  }
+  .run-btn:hover { transform: translateY(-1px); }
+  .run-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .run-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+  /* ---------- right: the pipeline (signature element) ---------- */
+  .pipeline-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 26px;
+  }
+  .pipeline-head h2 {
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .flow-status {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .flow-status.live { color: var(--amber); }
+  .flow-status.complete { color: var(--signal); }
+
+  .pipeline { position: relative; }
+  /* the spine — a vertical rail that fills with signal colour as agents finish */
+  .pipeline::before {
+    content: "";
+    position: absolute;
+    left: 19px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: var(--line);
+  }
+  .spine-fill {
+    position: absolute;
+    left: 19px;
+    top: 8px;
+    width: 2px;
+    height: 0;
+    background: var(--signal);
+    transition: height .6s ease;
+    z-index: 1;
+  }
+
+  .stage {
+    position: relative;
+    padding-left: 56px;
+    margin-bottom: 18px;
+  }
+  .node {
+    position: absolute;
+    left: 8px;
+    top: 14px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 2px solid var(--line);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    transition: border-color .3s, color .3s;
+  }
+  .stage.running .node {
+    border-color: var(--amber);
+    color: var(--amber);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  .stage.done .node {
+    border-color: var(--signal);
+    background: var(--signal);
+    color: #06251F;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(232,180,90,.35); }
+    50% { box-shadow: 0 0 0 7px rgba(232,180,90,0); }
+  }
+
+  .stage-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color .3s;
+  }
+  .stage.running .stage-card { border-color: rgba(232,180,90,.5); }
+  .stage.done .stage-card { border-color: rgba(91,211,199,.4); }
+
+  .stage-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .stage-name {
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .stage-role {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .5px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .stage.running .badge { border-color: var(--amber); color: var(--amber); }
+  .stage.done .badge { border-color: var(--signal); color: var(--signal); }
+
+  .stage-body {
+    display: none;
+    border-top: 1px solid var(--line);
+    padding: 18px 20px;
+    font-size: 14px;
+    color: var(--text);
+    max-height: 460px;
+    overflow-y: auto;
+    white-space: normal;
+  }
+  .stage.open .stage-body { display: block; }
+  .stage-body h1, .stage-body h2, .stage-body h3, .stage-body h4 {
+    font-family: var(--display);
+    font-weight: 600;
+    margin: 14px 0 6px;
+    font-size: 15.5px;
+  }
+  .stage-body ul, .stage-body ol { margin: 6px 0 10px 20px; }
+  .stage-body li { margin-bottom: 3px; }
+  .stage-body p { margin-bottom: 8px; }
+  .stage-body strong { color: var(--signal); font-weight: 600; }
+  .stage-body code {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    background: var(--ink);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+  .stage-body hr { border: none; border-top: 1px solid var(--line); margin: 12px 0; }
+
+  /* empty state */
+  .empty {
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    padding: 60px 30px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .empty .glyph {
+    font-family: var(--display);
+    font-size: 40px;
+    color: var(--signal-dim);
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 18px 32px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  footer span b { color: var(--signal); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">CertPath<span class="dot">.</span></div>
+  <div class="tagline">FIVE AGENTS · ONE READINESS PIPELINE · GROUNDED BY FOUNDRY IQ</div>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ learner form ============ -->
+  <aside class="form-card">
+    <h2>Learner profile</h2>
+    <div class="sub">Describe the learner and their real working week. CertPath plans around it.</div>
+
+    <label for="role">Current role</label>
+    <select id="role">
+      <option>Data Analyst</option>
+      <option>Data Scientist</option>
+      <option>Data Engineer</option>
+      <option>AI Engineer</option>
+      <option>Cloud Engineer</option>
+    </select>
+
+    <label for="cert">Target certification</label>
+    <select id="cert">
+      <option>DP-100</option>
+      <option>PL-300</option>
+      <option>AI-102</option>
+      <option>DP-203</option>
+    </select>
+
+    <div class="row2">
+      <div>
+        <label for="hours">Study hrs / week</label>
+        <input id="hours" type="number" min="1" max="40" value="8">
+      </div>
+      <div>
+        <label for="score">Practice score %</label>
+        <input id="score" type="number" min="0" max="100" value="68">
+      </div>
+    </div>
+
+    <div class="row2">
+      <div>
+        <label for="meetings">Meeting hrs / wk</label>
+        <input id="meetings" type="number" min="0" max="60" value="22">
+      </div>
+      <div>
+        <label for="focus">Focus hrs / wk</label>
+        <input id="focus" type="number" min="0" max="60" value="10">
+      </div>
+    </div>
+
+    <label for="slot">Preferred study slot</label>
+    <select id="slot">
+      <option>morning</option>
+      <option>afternoon</option>
+      <option>evening</option>
+    </select>
+
+    <button class="run-btn" id="runBtn" onclick="runCertPath()">Run readiness pipeline</button>
+  </aside>
+
+  <!-- ============ the pipeline ============ -->
+  <main>
+    <div class="pipeline-head">
+      <h2>Readiness pipeline</h2>
+      <div class="flow-status" id="flowStatus">idle — waiting for a learner profile</div>
+    </div>
+
+    <div class="empty" id="emptyState">
+      <span class="glyph">¶</span>
+      Five specialist agents will reason in sequence here —<br>
+      each one grounded in the certification knowledge base.
+    </div>
+
+    <div class="pipeline" id="pipeline" style="display:none">
+      <div class="spine-fill" id="spineFill"></div>
+
+      <div class="stage" id="stage-1">
+        <div class="node">1</div>
+        <div class="stage-card">
+          <div class="stage-top" onclick="toggle(1)">
+            <div>
+              <div class="stage-name">Learning Path Curator</div>
+              <div class="stage-role">Maps the certification to skills &amp; sources — cited by Foundry IQ</div>
+            </div>
+            <div class="badge" id="badge-1">QUEUED</div>
+          </div>
+          <div class="stage-body" id="body-1"></div>
+        </div>
+      </div>
+
+      <div class="stage" id="stage-2">
+        <div class="node">2</div>
+        <div class="stage-card">
+          <div class="stage-top" onclick="toggle(2)">
+            <div>
+              <div class="stage-name">Study Plan Generator</div>
+              <div class="stage-role">Converts the path into a capacity-aware weekly schedule</div>
+            </div>
+            <div class="badge" id="badge-2">QUEUED</div>
+          </div>
+          <div class="stage-body" id="body-2"></div>
+        </div>
+      </div>
+
+      <div class="stage" id="stage-3">
+        <div class="node">3</div>
+        <div class="stage-card">
+          <div class="stage-top" onclick="toggle(3)">
+            <div>
+              <div class="stage-name">Engagement Agent</div>
+              <div class="stage-role">Fits study windows around meetings &amp; focus time</div>
+            </div>
+            <div class="badge" id="badge-3">QUEUED</div>
+          </div>
+          <div class="stage-body" id="body-3"></div>
+        </div>
+      </div>
+
+      <div class="stage" id="stage-4">
+        <div class="node">4</div>
+        <div class="stage-card">
+          <div class="stage-top" onclick="toggle(4)">
+            <div>
+              <div class="stage-name">Assessment Agent</div>
+              <div class="stage-role">Grounded practice questions &amp; readiness verdict</div>
+            </div>
+            <div class="badge" id="badge-4">QUEUED</div>
+          </div>
+          <div class="stage-body" id="body-4"></div>
+        </div>
+      </div>
+
+      <div class="stage" id="stage-5">
+        <div class="node">5</div>
+        <div class="stage-card">
+          <div class="stage-top" onclick="toggle(5)">
+            <div>
+              <div class="stage-name">Manager Insights Agent</div>
+              <div class="stage-role">Team-level readiness, risk areas &amp; recommended actions</div>
+            </div>
+            <div class="badge" id="badge-5">QUEUED</div>
+          </div>
+          <div class="stage-body" id="body-5"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer>
+  <span>CertPath — Agents League Hackathon 2026 · Reasoning Agents track</span>
+  <span>Microsoft Foundry · <b>Foundry IQ</b> grounding · gpt-4.1 · synthetic data only</span>
+</footer>
+
+<script>
+const API = "http://127.0.0.1:8000/run";
+
+function toggle(n) {
+  document.getElementById("stage-" + n).classList.toggle("open");
+}
+
+// minimal markdown -> html (headings, bold, lists, code, hr)
+function md(text) {
+  let h = text
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/^### (.*)$/gm, "<h3>$1</h3>")
+    .replace(/^## (.*)$/gm, "<h2>$1</h2>")
+    .replace(/^# (.*)$/gm, "<h1>$1</h1>")
+    .replace(/^---+$/gm, "<hr>")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+  // lists
+  h = h.replace(/(^|\n)((?:[-*] .*(?:\n|$))+)/g, (m, pre, block) => {
+    const items = block.trim().split(/\n/).map(l => "<li>" + l.replace(/^[-*] /, "") + "</li>").join("");
+    return pre + "<ul>" + items + "</ul>";
+  });
+  h = h.replace(/(^|\n)((?:\d+\. .*(?:\n|$))+)/g, (m, pre, block) => {
+    const items = block.trim().split(/\n/).map(l => "<li>" + l.replace(/^\d+\. /, "") + "</li>").join("");
+    return pre + "<ol>" + items + "</ol>";
+  });
+  // paragraphs
+  h = h.split(/\n{2,}/).map(p =>
+    /^<(h\d|ul|ol|hr)/.test(p.trim()) ? p : "<p>" + p.replace(/\n/g, "<br>") + "</p>"
+  ).join("");
+  return h;
+}
+
+function setStage(n, status) {
+  const stage = document.getElementById("stage-" + n);
+  const badge = document.getElementById("badge-" + n);
+  stage.classList.remove("running", "done");
+  if (status === "running") { stage.classList.add("running"); badge.textContent = "REASONING…"; }
+  if (status === "done")    { stage.classList.add("done");    badge.textContent = "COMPLETE"; }
+  if (status === "queued")  { badge.textContent = "QUEUED"; }
+}
+
+function setSpine(completed) {
+  // fill the rail proportionally to completed stages
+  const pct = (completed / 5) * 100;
+  document.getElementById("spineFill").style.height = pct + "%";
+}
+
+async function runCertPath() {
+  const btn = document.getElementById("runBtn");
+  const flow = document.getElementById("flowStatus");
+  btn.disabled = true;
+  flow.textContent = "pipeline running";
+  flow.className = "flow-status live";
+
+  document.getElementById("emptyState").style.display = "none";
+  document.getElementById("pipeline").style.display = "block";
+
+  for (let i = 1; i <= 5; i++) {
+    setStage(i, "queued");
+    document.getElementById("body-" + i).innerHTML = "";
+    document.getElementById("stage-" + i).classList.remove("open");
+  }
+  setSpine(0);
+
+  const payload = {
+    role: document.getElementById("role").value,
+    certification: document.getElementById("cert").value,
+    hours_per_week: parseInt(document.getElementById("hours").value),
+    meeting_hours: parseInt(document.getElementById("meetings").value),
+    focus_hours: parseInt(document.getElementById("focus").value),
+    preferred_slot: document.getElementById("slot").value,
+    practice_score: parseInt(document.getElementById("score").value),
+  };
+
+  try {
+    const res = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let completed = 0;
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      let idx;
+      while ((idx = buffer.indexOf("\n\n")) >= 0) {
+        const chunk = buffer.slice(0, idx).trim();
+        buffer = buffer.slice(idx + 2);
+        if (!chunk.startsWith("data:")) continue;
+        const evt = JSON.parse(chunk.slice(5));
+
+        if (evt.stage === "done") {
+          flow.textContent = "pipeline complete — learner assessed end to end";
+          flow.className = "flow-status complete";
+          continue;
+        }
+        const n = parseInt(evt.stage);
+        if (evt.status === "running") {
+          setStage(n, "running");
+          document.getElementById("stage-" + n).scrollIntoView({ block: "center" });
+        }
+        if (evt.status === "done") {
+          setStage(n, "done");
+          completed += 1;
+          setSpine(completed);
+          document.getElementById("body-" + n).innerHTML = md(evt.content);
+          document.getElementById("stage-" + n).classList.add("open");
+        }
+      }
+    }
+  } catch (err) {
+    flow.textContent = "connection error — is the backend running on port 8000?";
+    flow.className = "flow-status";
+  } finally {
+    btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
